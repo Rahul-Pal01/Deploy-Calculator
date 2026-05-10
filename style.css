@@ -1,0 +1,272 @@
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+ 
+/* ===== BODY ===== */
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f0c29;
+  font-family: 'Nunito', sans-serif;
+  overflow: hidden;
+  position: relative;
+}
+ 
+/* ===== BACKGROUND BLOBS ===== */
+.bg-blobs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+ 
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  animation: floatBlob 8s ease-in-out infinite;
+}
+ 
+.blob1 {
+  width: 420px;
+  height: 420px;
+  background: #ff6bcb;
+  top: -100px;
+  left: -100px;
+  animation-delay: 0s;
+}
+ 
+.blob2 {
+  width: 350px;
+  height: 350px;
+  background: #43e8ff;
+  bottom: -80px;
+  right: -80px;
+  animation-delay: 3s;
+}
+ 
+.blob3 {
+  width: 300px;
+  height: 300px;
+  background: #f9a825;
+  top: 50%;
+  left: 55%;
+  animation-delay: 1.5s;
+}
+ 
+@keyframes floatBlob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%       { transform: translate(20px, -20px) scale(1.08); }
+}
+ 
+/* ===== WRAPPER ===== */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  animation: fadeInUp 0.6s ease both;
+}
+ 
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+ 
+/* ===== CALCULATOR CARD ===== */
+.calc {
+  width: 320px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255,255,255,0.05) inset;
+}
+ 
+/* ===== DISPLAY ===== */
+.display {
+  padding: 28px 24px 20px;
+  background: rgba(0, 0, 0, 0.25);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 120px;
+  display: flex;
+  align-items: flex-end;
+}
+ 
+.display-inner {
+  width: 100%;
+}
+ 
+.expr {
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: right;
+  margin-bottom: 6px;
+  min-height: 20px;
+  letter-spacing: 0.5px;
+}
+ 
+.result {
+  font-family: 'Orbitron', monospace;
+  font-size: 42px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: right;
+  letter-spacing: -1px;
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+ 
+/* Pop animation on equals */
+@keyframes popAnim {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+ 
+.result.pop {
+  animation: popAnim 0.25s ease;
+}
+ 
+/* ===== BUTTON GRID ===== */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 20px;
+}
+ 
+/* ===== BASE BUTTON ===== */
+.btn {
+  height: 62px;
+  border: none;
+  border-radius: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  outline: none;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+ 
+.btn:active {
+  transform: scale(0.93);
+}
+ 
+/* Ripple effect */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.15);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.btn:active::after {
+  opacity: 1;
+}
+ 
+/* ===== NUMBER BUTTONS ===== */
+.btn.num {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+ 
+.btn.num:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+ 
+/* ===== FUNCTION BUTTONS (AC, +/−, %) ===== */
+.btn.fn {
+  background: linear-gradient(135deg, #43e8ff 0%, #0099cc 100%);
+  color: #003344;
+  font-size: 14px;
+  box-shadow: 0 4px 15px rgba(67, 232, 255, 0.35);
+  border: none;
+}
+ 
+.btn.fn:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(67, 232, 255, 0.5);
+}
+ 
+/* ===== OPERATOR BUTTONS ===== */
+.btn.op {
+  font-size: 22px;
+  border: none;
+}
+ 
+.btn.op.orange {
+  background: linear-gradient(135deg, #ff9f43 0%, #ee5a24 100%);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(255, 120, 50, 0.4);
+}
+ 
+.btn.op.orange:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(255, 120, 50, 0.55);
+}
+ 
+.btn.op.pink {
+  background: linear-gradient(135deg, #ff6bcb 0%, #c0392b 100%);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(255, 107, 203, 0.4);
+}
+ 
+.btn.op.pink:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(255, 107, 203, 0.55);
+}
+ 
+/* Active state for selected operator */
+.btn.op.active {
+  filter: brightness(1.25);
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.5);
+}
+ 
+/* ===== ZERO BUTTON (spans 2 cols) ===== */
+.btn.zero {
+  grid-column: span 2;
+  text-align: left;
+  padding-left: 24px;
+}
+ 
+/* ===== EQUALS BUTTON ===== */
+.btn.eq {
+  background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+  color: #fff;
+  font-size: 22px;
+  box-shadow: 0 4px 15px rgba(108, 92, 231, 0.5);
+  border: none;
+}
+ 
+.btn.eq:hover {
+  filter: brightness(1.2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(108, 92, 231, 0.65);
+}
+ 
+/* ===== SCROLLBAR (hide) ===== */
+::-webkit-scrollbar { display: none; }

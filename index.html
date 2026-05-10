@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Colorful Calculator</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+ 
+  <div class="bg-blobs">
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+  </div>
+ 
+  <div class="wrapper">
+    <div class="calc">
+ 
+      <!-- Display -->
+      <div class="display">
+        <div class="display-inner">
+          <p class="expr" id="expr">&nbsp;</p>
+          <p class="result" id="result">0</p>
+        </div>
+      </div>
+ 
+      <!-- Buttons -->
+      <div class="buttons">
+ 
+        <!-- Row 1 -->
+        <button class="btn fn" onclick="clearAll()">AC</button>
+        <button class="btn fn" onclick="toggleSign()">+/−</button>
+        <button class="btn fn" onclick="percentage()">%</button>
+        <button class="btn op orange" onclick="setOp('÷')">÷</button>
+ 
+        <!-- Row 2 -->
+        <button class="btn num" onclick="input('7')">7</button>
+        <button class="btn num" onclick="input('8')">8</button>
+        <button class="btn num" onclick="input('9')">9</button>
+        <button class="btn op orange" onclick="setOp('×')">×</button>
+ 
+        <!-- Row 3 -->
+        <button class="btn num" onclick="input('4')">4</button>
+        <button class="btn num" onclick="input('5')">5</button>
+        <button class="btn num" onclick="input('6')">6</button>
+        <button class="btn op pink" onclick="setOp('−')">−</button>
+ 
+        <!-- Row 4 -->
+        <button class="btn num" onclick="input('1')">1</button>
+        <button class="btn num" onclick="input('2')">2</button>
+        <button class="btn num" onclick="input('3')">3</button>
+        <button class="btn op pink" onclick="setOp('+')">+</button>
+ 
+        <!-- Row 5 -->
+        <button class="btn num zero" onclick="input('0')">0</button>
+        <button class="btn num" onclick="dot()">.</button>
+        <button class="btn eq" onclick="calculate()">=</button>
+ 
+      </div>
+    </div>
+  </div>
+ 
+  <script>
+    let current = '0';
+    let prev = '';
+    let op = null;
+    let fresh = false;
+ 
+    const R = document.getElementById('result');
+    const E = document.getElementById('expr');
+ 
+    function show() {
+      let display = current;
+      if (current.length > 10 && current !== 'Error') {
+        display = parseFloat(current).toPrecision(7);
+      }
+      R.textContent = display;
+    }
+ 
+    function input(d) {
+      if (fresh) { current = d; fresh = false; }
+      else { current = current === '0' ? d : current + d; }
+      if (current.replace('-', '').replace('.', '').length > 10)
+        current = current.slice(0, current.startsWith('-') ? 11 : 10);
+      show();
+    }
+ 
+    function dot() {
+      if (fresh) { current = '0.'; fresh = false; }
+      else if (!current.includes('.')) { current += '.'; }
+      show();
+    }
+ 
+    function setOp(o) {
+      if (op && !fresh) calculate(true);
+      prev = current;
+      op = o;
+      fresh = true;
+      E.textContent = prev + ' ' + op;
+      // Highlight active op button
+      document.querySelectorAll('.btn.op').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+ 
+    function calculate(chained = false) {
+      if (!op || !prev) return;
+      const a = parseFloat(prev), b = parseFloat(current);
+      let r;
+      if (op === '+') r = a + b;
+      else if (op === '−') r = a - b;
+      else if (op === '×') r = a * b;
+      else if (op === '÷') { r = b === 0 ? 'Error' : a / b; }
+      if (!chained) E.textContent = prev + ' ' + op + ' ' + current + ' =';
+      current = r === 'Error' ? 'Error' : String(parseFloat(r.toFixed(9)));
+      op = null; prev = ''; fresh = true;
+      document.querySelectorAll('.btn.op').forEach(b => b.classList.remove('active'));
+      show();
+      // Pop animation
+      R.classList.remove('pop');
+      void R.offsetWidth;
+      R.classList.add('pop');
+    }
+ 
+    function clearAll() {
+      current = '0'; prev = ''; op = null; fresh = false;
+      E.textContent = '\u00a0'; show();
+      document.querySelectorAll('.btn.op').forEach(b => b.classList.remove('active'));
+    }
+ 
+    function toggleSign() {
+      if (current !== '0' && current !== 'Error')
+        current = current.startsWith('-') ? current.slice(1) : '-' + current;
+      show();
+    }
+ 
+    function percentage() {
+      if (current !== 'Error')
+        current = String(parseFloat((parseFloat(current) / 100).toFixed(9)));
+      show();
+    }
+ 
+    // Keyboard support
+    document.addEventListener('keydown', function(e) {
+      if (e.key >= '0' && e.key <= '9') input(e.key);
+      else if (e.key === '.') dot();
+      else if (e.key === '+') setOp('+');
+      else if (e.key === '-') setOp('−');
+      else if (e.key === '*') setOp('×');
+      else if (e.key === '/') { e.preventDefault(); setOp('÷'); }
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') {
+        if (current.length > 1) current = current.slice(0, -1);
+        else current = '0';
+        show();
+      }
+      else if (e.key === 'Escape') clearAll();
+    });
+  </script>
+ 
+</body>
+</html>
